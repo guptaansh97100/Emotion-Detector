@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMOTION DETECTOR | Wayne Enterprises AI Division</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bat-yellow: #EAB308;
+    --bat-yellow-bright: #FDE047;
+    --void: #050505;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    background-color: var(--void);
+    /* GOTHAM WALLPAPER LINKED STRICTLY TO STATIC FOLDER */
+    background-image: 
+      linear-gradient(180deg, rgba(5,5,5,0.45) 0%, rgba(5,5,5,0.75) 40%, rgba(5,5,5,0.95) 100%),
+      url('/static/bj.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  .font-orbitron {
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #EAB308; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #FDE047; }
+
+  .bg-app {
+    background-color: #050505;
+  }
+
+  .grid-overlay {
+    background-image:
+      linear-gradient(rgba(234,179,8,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(234,179,8,0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .text-glow-yellow {
+    color: var(--bat-yellow);
+    text-shadow: 0 0 8px rgba(234,179,8,0.65), 0 0 24px rgba(234,179,8,0.35);
+  }
+
+  .glow-border {
+    box-shadow: 0 0 20px rgba(234,179,8,0.15), inset 0 0 20px rgba(234,179,8,0.03);
+  }
+
+  .glow-border-strong {
+    box-shadow: 0 0 30px rgba(234,179,8,0.35), inset 0 0 30px rgba(234,179,8,0.05);
+  }
+
+  .glass {
+    background: rgba(15,15,17,0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .card-dark {
+    background: linear-gradient(155deg, #121214 0%, #0a0a0b 100%);
+    border: 1px solid rgba(234,179,8,0.18);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FDE047 0%, #EAB308 60%, #CA8A04 100%);
+    color: #050505;
+    box-shadow: 0 0 20px rgba(234,179,8,0.4), 0 4px 14px rgba(0,0,0,0.5);
+    transition: all 0.25s ease;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 32px rgba(234,179,8,0.65), 0 4px 18px rgba(0,0,0,0.6);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0px) scale(0.98); }
+
+  .btn-outline {
+    background: rgba(234,179,8,0.04);
+    border: 1px solid rgba(234,179,8,0.45);
+    color: var(--bat-yellow-bright);
+    transition: all 0.25s ease;
+  }
+  .btn-outline:hover {
+    background: rgba(234,179,8,0.12);
+    box-shadow: 0 0 22px rgba(234,179,8,0.3);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(220,38,38,0.5);
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 18px rgba(220,38,38,0.55), 0 0 0 0 rgba(220,38,38,0.5); }
+    50% { box-shadow: 0 0 32px rgba(220,38,38,0.85), 0 0 0 8px rgba(220,38,38,0.08); }
+  }
+  .pulse-red-btn { animation: pulse-red 1.6s ease-in-out infinite; }
+
+  @keyframes pulse-badge {
+    0%, 100% { box-shadow: 0 0 8px rgba(234,179,8,0.4); }
+    50% { box-shadow: 0 0 20px rgba(234,179,8,0.85); }
+  }
+  .pulse-badge { animation: pulse-badge 2.2s ease-in-out infinite; }
+
+  @keyframes float-smiley {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  .float-smiley { animation: float-smiley 3.5s ease-in-out infinite; }
+
+  @keyframes scanline-sweep {
+    0% { top: 0%; opacity: 0; }
+    5% { opacity: 1; }
+    45% { opacity: 1; }
+    50% { top: 100%; opacity: 0; }
+    55% { opacity: 1; top: 0%; }
+    95% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  .scanline {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: #EAB308;
+    box-shadow: 0 0 15px #EAB308, 0 0 30px rgba(234,179,8,0.6);
+    animation: scanline-sweep 1.2s linear;
+    z-index: 30;
+  }
+
+  @keyframes flicker-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes hud-corner-glow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .hud-corner { animation: hud-corner-glow 2.5s ease-in-out infinite; }
+
+  .hud-frame {
+    position: relative;
+    background: linear-gradient(155deg, rgba(22,22,26,0.85) 0%, rgba(12,12,14,0.85) 50%, rgba(19,19,22,0.85) 100%);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(234,179,8,0.3);
+  }
+
+  .hud-frame::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(234,179,8,0.15);
+    pointer-events: none;
+  }
+
+  .corner-bracket {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: #EAB308;
+  }
+  .corner-tl { top: 10px; left: 10px; border-top: 3px solid; border-left: 3px solid; }
+  .corner-tr { top: 10px; right: 10px; border-top: 3px solid; border-right: 3px solid; }
+  .corner-bl { bottom: 10px; left: 10px; border-bottom: 3px solid; border-left: 3px solid; }
+  .corner-br { bottom: 10px; right: 10px; border-bottom: 3px solid; border-right: 3px solid; }
+
+  .progress-stripes {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #FDE047 0px, #FDE047 10px,
+      #EAB308 10px, #EAB308 20px
+    );
+    background-size: 28px 28px;
+  }
+
+  @keyframes stripe-move {
+    from { background-position: 0 0; }
+    to { background-position: 28px 0; }
+  }
+  .progress-stripes-anim { animation: stripe-move 1s linear infinite; }
+
+  .terminal-box {
+    background: rgba(5,5,6,0.86);
+    border: 1px solid rgba(234,179,8,0.4);
+    font-family: 'Rajdhani', monospace;
+  }
+
+  .terminal-line {
+    animation: flicker-in 0.15s ease-out;
+  }
+
+  .emo-card {
+    background: linear-gradient(155deg, rgba(17,17,19,0.8) 0%, rgba(10,10,11,0.8) 100%);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(234,179,8,0.15);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .emo-card:hover {
+    border-color: rgba(234,179,8,0.5);
+    transform: translateY(-3px);
+  }
+  .emo-card.winner {
+    border-color: #FDE047;
+    box-shadow: 0 0 28px rgba(234,179,8,0.6), 0 0 50px rgba(234,179,8,0.25);
+    transform: scale(1.1);
+    z-index: 10;
+  }
+
+  .nav-tab {
+    position: relative;
+    color: #9ca3af;
+    transition: color 0.25s ease;
+  }
+  .nav-tab:hover { color: #FDE047; }
+  .nav-tab.active { color: #FDE047; }
+  .nav-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -10px;
+    height: 2px;
+    background: #EAB308;
+    box-shadow: 0 0 8px #EAB308;
+  }
+
+  .page-section {
+    display: none;
+    animation: flicker-in 0.4s ease-out;
+  }
+  .page-section.active { display: block; }
+
+  .bat-svg-glow {
+    filter: drop-shadow(0 0 6px rgba(234,179,8,0.8)) drop-shadow(0 0 14px rgba(234,179,8,0.4));
+  }
+
+  .mirror { transform: scaleX(-1); }
+
+  .clip-corner {
+    clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+
+  input[type="file"] { display: none; }
+
+  .trust-badge {
+    background: rgba(234,179,8,0.06);
+    border: 1px solid rgba(234,179,8,0.25);
+    backdrop-filter: blur(6px);
+  }
+
+  @keyframes blink-cursor {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+  .cursor-blink::after {
+    content: '█';
+    color: #EAB308;
+    animation: blink-cursor 1s step-start infinite;
+    margin-left: 2px;
+  }
+
+  .comm-btn {
+    background: linear-gradient(155deg, rgba(20,20,22,0.85) 0%, rgba(10,10,11,0.85) 100%);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(234,179,8,0.3);
+    transition: all 0.3s ease;
+  }
+  .comm-btn:hover {
+    border-color: #EAB308;
+    box-shadow: 0 0 24px rgba(234,179,8,0.35);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 1024px) {
+    .desktop-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+
+<body class="bg-app text-gray-200 min-h-screen relative">
+
+<div class="fixed inset-0 grid-overlay z-0"></div>
+
+<header class="relative z-20 border-b border-yellow-500/15 bg-black/60 backdrop-blur-md sticky top-0">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <svg class="bat-svg-glow w-9 h-9" viewBox="0 0 100 60" fill="#EAB308" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 18 C 46 8, 36 2, 22 4 C 28 10, 30 14, 28 18 C 18 14, 6 14, 0 22 C 10 22, 16 26, 20 30 C 8 30, 0 36, 0 44 C 10 40, 18 40, 24 44 C 18 48, 16 54, 18 60 C 26 54, 34 50, 42 50 C 46 50, 48 52, 50 56 C 52 52, 54 50, 58 50 C 66 50, 74 54, 82 60 C 84 54, 82 48, 76 44 C 82 40, 90 40, 100 44 C 100 36, 92 30, 80 30 C 84 26, 90 22, 100 22 C 94 14, 82 14, 72 18 C 70 14, 72 10, 78 4 C 64 2, 54 8, 50 18 Z"/>
+      </svg>
+      <div class="font-orbitron font-bold text-lg sm:text-xl tracking-wider whitespace-nowrap">
+        <span class="text-white">EMOTION</span> <span class="text-glow-yellow">DETECTOR</span>
+      </div>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-10 font-orbitron text-sm font-semibold tracking-widest">
+      <button onclick="switchTab('home')" id="tab-home" class="nav-tab active py-2">HOME</button>
+      <button onclick="switchTab('about')" id="tab-about" class="nav-tab py-2">ABOUT</button>
+      <button onclick="switchTab('contact')" id="tab-contact" class="nav-tab py-2">CONTACT</button>
+    </nav>
+
+    <div class="pulse-badge flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border border-yellow-500/50 bg-yellow-500/5">
+      <i class="fa-solid fa-brain text-yellow-400 text-xs"></i>
+      <span class="font-orbitron text-xs font-bold tracking-widest text-yellow-400">[ AI POWERED ]</span>
+    </div>
+  </div>
+
+  <nav class="md:hidden flex items-center justify-center gap-8 font-orbitron text-xs font-semibold tracking-widest pb-3">
+    <button onclick="switchTab('home')" id="tab-home-m" class="nav-tab active py-1">HOME</button>
+    <button onclick="switchTab('about')" id="tab-about-m" class="nav-tab py-1">ABOUT</button>
+    <button onclick="switchTab('contact')" id="tab-contact-m" class="nav-tab py-1">CONTACT</button>
+  </nav>
+</header>
+
+<main class="relative z-10 max-w-7xl mx-auto px-6 py-10">
+
+  <section id="section-home" class="page-section active">
+    <div class="desktop-grid grid grid-cols-1 lg:grid-cols-[1fr_1.3fr_1fr] gap-8 items-start">
+
+      <div class="flex flex-col gap-6 order-1">
+        <div>
+          <h1 class="font-orbitron font-black text-4xl sm:text-5xl leading-[1.05] text-white tracking-tight">
+            DETECT YOUR<br>
+            <span class="text-glow-yellow">EMOTION</span>
+          </h1>
+          <p class="font-orbitron text-sm sm:text-base font-semibold text-gray-400 tracking-[0.2em] mt-3">
+            USING ADVANCED AI
+          </p>
+        </div>
+
+        <p class="text-gray-400 text-base leading-relaxed font-medium max-w-md">
+          Upload an image or capture from your camera to detect the emotion in real-time using deep neural analysis.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 mt-2">
+          <button onclick="document.getElementById('fileInput').click()" class="btn-primary font-orbitron font-bold text-sm tracking-wider px-6 py-3.5 rounded-lg clip-corner flex items-center justify-center gap-2">
+            <i class="fa-solid fa-upload"></i> UPLOAD IMAGE
+          </button>
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+
+          <button id="cameraBtn" onclick="toggleCamera()" class="btn-outline font-orbitron font-bold text-sm tracking-wider px-6 py-3.5 rounded-lg clip-corner flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera" id="cameraBtnIcon"></i> <span id="cameraBtnText">OPEN CAMERA</span>
+          </button>
+        </div>
+
+        <div class="trust-badge rounded-xl px-5 py-4 flex items-center gap-4 mt-4">
+          <div class="w-11 h-11 rounded-full bg-yellow-500/10 border border-yellow-500/40 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-shield-halved text-yellow-400 text-lg"></i>
+          </div>
+          <div>
+            <p class="font-orbitron font-bold text-sm text-yellow-400 tracking-wide">100% SECURE & PRIVATE</p>
+            <p class="text-xs text-gray-500 mt-1 leading-snug">Your data is safe with us. We don't store any of your images.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center order-2 lg:order-2">
+        <div class="hud-frame rounded-2xl p-5 w-full max-w-md glow-border-strong relative">
+          <div class="corner-bracket corner-tl hud-corner"></div>
+          <div class="corner-bracket corner-tr hud-corner"></div>
+          <div class="corner-bracket corner-bl hud-corner"></div>
+          <div class="corner-bracket corner-br hud-corner"></div>
+
+          <div class="flex items-center justify-between mb-4 px-2">
+            <i class="fa-solid fa-angles-right text-yellow-500/50 text-xs"></i>
+            <span class="font-orbitron text-xs font-bold tracking-[0.3em] text-yellow-400/90">PREDICTION RESULT</span>
+            <i class="fa-solid fa-angles-left text-yellow-500/50 text-xs"></i>
+          </div>
+
+          <div id="viewport" class="relative w-full aspect-square rounded-xl bg-black/60 border border-yellow-500/20 overflow-hidden flex items-center justify-center">
+
+            <div id="placeholder" class="flex items-center justify-center w-full h-full">
+              <svg class="float-smiley w-36 h-36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="smileyGrad" cx="40%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#FDE047"/>
+                    <stop offset="100%" stop-color="#CA8A04"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="46" fill="url(#smileyGrad)" stroke="#EAB308" stroke-width="1.5" style="filter: drop-shadow(0 0 14px rgba(234,179,8,0.6));"/>
+                <ellipse cx="34" cy="42" rx="6" ry="8" fill="#1a1305"/>
+                <ellipse cx="66" cy="42" rx="6" ry="8" fill="#1a1305"/>
+                <path d="M 28 60 Q 50 82 72 60" stroke="#1a1305" stroke-width="5" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <video id="webcam" class="mirror absolute inset-0 w-full h-full object-cover hidden" autoplay playsinline></video>
+
+            <img id="preview" class="absolute inset-0 w-full h-full object-cover hidden" alt="Captured frame">
+
+            <div id="scanOverlay" class="absolute inset-0 hidden pointer-events-none">
+              <div class="scanline" id="scanlineEl"></div>
+              <div class="absolute inset-0 bg-yellow-500/5"></div>
+            </div>
+
+            <div id="terminalOverlay" class="absolute bottom-0 left-0 right-0 hidden terminal-box rounded-t-md p-2.5 text-[10px] sm:text-[11px] leading-relaxed text-yellow-300/90 max-h-[40%] overflow-hidden">
+              <div id="terminalLog" class="flex flex-col gap-0.5"></div>
+            </div>
+
+            <div id="flashEl" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+          </div>
+
+          <div id="cameraActionRow" class="hidden mt-4 flex justify-center">
+            <button id="captureBtn" onclick="captureAndScan()" class="pulse-red-btn btn-danger font-orbitron font-bold text-xs tracking-widest px-6 py-3 rounded-lg clip-corner flex items-center gap-2">
+              <i class="fa-solid fa-circle-dot"></i> CAPTURE & SCAN
+            </button>
+          </div>
+
+          <canvas id="hiddenCanvas" class="hidden"></canvas>
+
+          <div class="text-center mt-5">
+            <h2 id="pred-text" class="font-orbitron font-black text-3xl sm:text-4xl tracking-wider text-glow-yellow">STANDBY</h2>
+            <p class="text-xs font-semibold tracking-[0.25em] text-gray-500 mt-1">AWAITING INPUT SIGNAL</p>
+          </div>
+
+          <div class="mt-5 px-1">
+            <div class="flex justify-between items-baseline mb-2">
+              <span class="font-orbitron text-[11px] font-bold tracking-[0.2em] text-gray-400">CONFIDENCE</span>
+              <span id="confidence-text" class="font-orbitron font-bold text-xl text-yellow-400">0.00%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-black/70 border border-yellow-500/20 overflow-hidden">
+              <div id="confidence-bar" class="h-full progress-stripes rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-1 gap-4 order-3 lg:order-3">
+        <div class="card-dark rounded-xl p-4 flex items-start gap-3 glow-border">
+          <div class="w-10 h-10 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-bullseye text-yellow-400"></i>
+          </div>
+          <div>
+            <p class="font-orbitron font-bold text-sm text-white tracking-wide">ACCURATE</p>
+            <p class="text-xs text-gray-500 mt-1 leading-snug">High accuracy prediction</p>
+          </div>
+        </div>
+
+        <div class="card-dark rounded-xl p-4 flex items-start gap-3 glow-border">
+          <div class="w-10 h-10 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-bolt text-yellow-400"></i>
+          </div>
+          <div>
+            <p class="font-orbitron font-bold text-sm text-white tracking-wide">REAL-TIME</p>
+            <p class="text-xs text-gray-500 mt-1 leading-snug">Real-time emotion detection</p>
+          </div>
+        </div>
+
+        <div class="card-dark rounded-xl p-4 flex items-start gap-3 glow-border">
+          <div class="w-10 h-10 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-brain text-yellow-400"></i>
+          </div>
+          <div>
+            <p class="font-orbitron font-bold text-sm text-white tracking-wide">AI POWERED</p>
+            <p class="text-xs text-gray-500 mt-1 leading-snug">Advanced AI technology</p>
+          </div>
+        </div>
+
+        <div class="card-dark rounded-xl p-4 flex items-start gap-3 glow-border">
+          <div class="w-10 h-10 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-lock text-yellow-400"></i>
+          </div>
+          <div>
+            <p class="font-orbitron font-bold text-sm text-white tracking-wide">PRIVATE</p>
+            <p class="text-xs text-gray-500 mt-1 leading-snug">Your privacy is our priority</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-14">
+      <div class="flex items-center justify-center gap-4 mb-6">
+        <span class="h-px w-16 bg-yellow-500/40"></span>
+        <span class="font-orbitron text-xs font-bold tracking-[0.3em] text-yellow-400">SUPPORTED EMOTIONS</span>
+        <span class="h-px w-16 bg-yellow-500/40"></span>
+      </div>
+
+      <div class="border border-yellow-500/15 rounded-2xl p-5 bg-black/30">
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-3">
+
+          <div id="emo-Angry" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😠</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">ANGRY</span>
+          </div>
+
+          <div id="emo-Disgust" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">🤢</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">DISGUST</span>
+          </div>
+
+          <div id="emo-Fear" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😨</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">FEAR</span>
+          </div>
+
+          <div id="emo-Happy" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😄</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">HAPPY</span>
+          </div>
+
+          <div id="emo-Neutral" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😐</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">NEUTRAL</span>
+          </div>
+
+          <div id="emo-Sad" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😢</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">SAD</span>
+          </div>
+
+          <div id="emo-Surprise" class="emo-card rounded-xl p-4 flex flex-col items-center gap-2 cursor-default">
+            <span class="text-4xl">😲</span>
+            <span class="font-orbitron text-[11px] font-bold tracking-wider text-gray-300">SURPRISE</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-about" class="page-section">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10">
+        <h2 class="font-orbitron font-black text-3xl sm:text-4xl text-white">WAYNE R&D <span class="text-glow-yellow">BRIEFING CARD</span></h2>
+        <p class="text-gray-500 text-sm mt-2 font-semibold tracking-wider">CLASSIFIED // INTERNAL TECHNICAL DOSSIER</p>
+      </div>
+
+      <div class="hud-frame rounded-2xl p-8 glow-border-strong relative">
+        <div class="corner-bracket corner-tl hud-corner"></div>
+        <div class="corner-bracket corner-tr hud-corner"></div>
+        <div class="corner-bracket corner-bl hud-corner"></div>
+        <div class="corner-bracket corner-br hud-corner"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="card-dark rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <i class="fa-solid fa-database text-yellow-400"></i>
+              <span class="font-orbitron text-xs font-bold tracking-widest text-gray-400">DATASET</span>
+            </div>
+            <p class="font-orbitron font-bold text-lg text-yellow-300">FER-2013</p>
+            <p class="text-xs text-gray-500 mt-1">35,887 labeled facial expression images across 7 emotion classes.</p>
+          </div>
+
+          <div class="card-dark rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <i class="fa-solid fa-table-cells text-yellow-400"></i>
+              <span class="font-orbitron text-xs font-bold tracking-widest text-gray-400">INPUT TENSOR</span>
+            </div>
+            <p class="font-orbitron font-bold text-lg text-yellow-300">48 × 48 GRAYSCALE</p>
+            <p class="text-xs text-gray-500 mt-1">Single-channel normalized pixel matrix fed to the network.</p>
+          </div>
+
+          <div class="card-dark rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <i class="fa-solid fa-layer-group text-yellow-400"></i>
+              <span class="font-orbitron text-xs font-bold tracking-widest text-gray-400">MODEL ARCHITECTURE</span>
+            </div>
+            <p class="font-orbitron font-bold text-lg text-yellow-300">DEEP 2D-CNN</p>
+            <p class="text-xs text-gray-500 mt-1">Stacked convolutional blocks with batch normalization and max-pooling.</p>
+          </div>
+
+          <div class="card-dark rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <i class="fa-solid fa-gears text-yellow-400"></i>
+              <span class="font-orbitron text-xs font-bold tracking-widest text-gray-400">OPTIMIZER</span>
+            </div>
+            <p class="font-orbitron font-bold text-lg text-yellow-300">ADAM</p>
+            <p class="text-xs text-gray-500 mt-1">Adaptive moment estimation for stable gradient convergence.</p>
+          </div>
+
+          <div class="card-dark rounded-xl p-5 sm:col-span-2">
+            <div class="flex items-center gap-3 mb-2">
+              <i class="fa-solid fa-chart-line text-yellow-400"></i>
+              <span class="font-orbitron text-xs font-bold tracking-widest text-gray-400">OUTPUT ACTIVATION</span>
+            </div>
+            <p class="font-orbitron font-bold text-lg text-yellow-300">SOFTMAX</p>
+            <p class="text-xs text-gray-500 mt-1">Converts final layer logits into a normalized probability distribution across all 7 emotion classes.</p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-yellow-500/15 text-center">
+          <p class="text-xs text-gray-500 tracking-wide">This system is provided for research and demonstration purposes within the Wayne Enterprises AI Division.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-contact" class="page-section">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-10">
+        <h2 class="font-orbitron font-black text-3xl sm:text-4xl text-white">LEVEL-5 CLEARANCE</h2>
+        <h2 class="font-orbitron font-black text-3xl sm:text-4xl text-glow-yellow">COMM-TERMINAL</h2>
+        <p class="text-gray-500 text-sm mt-2 font-semibold tracking-wider">ESTABLISH SECURE CHANNEL</p>
+      </div>
+
+      <div class="hud-frame rounded-2xl p-8 glow-border-strong relative">
+        <div class="corner-bracket corner-tl hud-corner"></div>
+        <div class="corner-bracket corner-tr hud-corner"></div>
+        <div class="corner-bracket corner-bl hud-corner"></div>
+        <div class="corner-bracket corner-br hud-corner"></div>
+
+        <div class="flex items-center gap-2 mb-6 text-xs font-orbitron text-yellow-500/70 tracking-widest">
+          <i class="fa-solid fa-satellite-dish"></i>
+          <span>SIGNAL STATUS: ONLINE</span>
+          <span class="cursor-blink"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="comm-btn rounded-xl p-6 flex flex-col items-center gap-3 text-center">
+            <i class="fa-brands fa-github text-3xl text-yellow-400"></i>
+            <span class="font-orbitron font-bold text-sm tracking-wider text-white">GITHUB REPO</span>
+            <span class="text-xs text-gray-500">View source code</span>
+          </a>
+
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="comm-btn rounded-xl p-6 flex flex-col items-center gap-3 text-center">
+            <i class="fa-brands fa-linkedin text-3xl text-yellow-400"></i>
+            <span class="font-orbitron font-bold text-sm tracking-wider text-white">LINKEDIN CONNECT</span>
+            <span class="text-xs text-gray-500">Professional network</span>
+          </a>
+
+          <a href="https://kaggle.com" target="_blank" rel="noopener noreferrer" class="comm-btn rounded-xl p-6 flex flex-col items-center gap-3 text-center">
+            <i class="fa-solid fa-chart-simple text-3xl text-yellow-400"></i>
+            <span class="font-orbitron font-bold text-sm tracking-wider text-white">KAGGLE DATASET</span>
+            <span class="text-xs text-gray-500">FER-2013 source data</span>
+          </a>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-yellow-500/15 text-center">
+          <p class="text-xs text-gray-500 tracking-wide">All transmissions are encrypted and routed through the Batcomputer relay network.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="relative z-20 border-t border-yellow-500/15 bg-black/60 mt-16">
+  <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <svg class="bat-svg-glow w-5 h-5" viewBox="0 0 100 60" fill="#EAB308" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 18 C 46 8, 36 2, 22 4 C 28 10, 30 14, 28 18 C 18 14, 6 14, 0 22 C 10 22, 16 26, 20 30 C 8 30, 0 36, 0 44 C 10 40, 18 40, 24 44 C 18 48, 16 54, 18 60 C 26 54, 34 50, 42 50 C 46 50, 48 52, 50 56 C 52 52, 54 50, 58 50 C 66 50, 74 54, 82 60 C 84 54, 82 48, 76 44 C 82 40, 90 40, 100 44 C 100 36, 92 30, 80 30 C 84 26, 90 22, 100 22 C 94 14, 82 14, 72 18 C 70 14, 72 10, 78 4 C 64 2, 54 8, 50 18 Z"/>
+      </svg>
+      <span class="font-orbitron text-sm font-bold text-white">EMOTION <span class="text-yellow-400">DETECTOR</span></span>
+    </div>
+    <p class="text-xs text-gray-600 tracking-wide">© 2024 Emotion Detector. All Rights Reserved.</p>
+    <div class="flex items-center gap-3">
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full border border-yellow-500/30 flex items-center justify-center text-yellow-400 hover:bg-yellow-500/10 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all">
+        <i class="fa-brands fa-github text-sm"></i>
+      </a>
+      <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full border border-yellow-500/30 flex items-center justify-center text-yellow-400 hover:bg-yellow-500/10 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all">
+        <i class="fa-brands fa-twitter text-sm"></i>
+      </a>
+      <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full border border-yellow-500/30 flex items-center justify-center text-yellow-400 hover:bg-yellow-500/10 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all">
+        <i class="fa-brands fa-instagram text-sm"></i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ============================================================
+  // STATE
+  // ============================================================
+  let currentStream = null;
+  let isCameraActive = false;
+  let scanTerminalInterval = null;
+  let scanTimeoutHandle = null;
+
+  const EMOTIONS = ['Angry', 'Disgust', 'Fear', 'Happy', 'Neutral', 'Sad', 'Surprise'];
+
+  const TELEMETRY_LOGS = [
+    { t: 0,   msg: '0ms: NORMALIZING 48x48 MATRIX...' },
+    { t: 300, msg: '300ms: CONV2D FEATURE EXTRACTION...' },
+    { t: 600, msg: '600ms: APPLYING RELU & POOLING...' },
+    { t: 900, msg: '900ms: COMPUTING SOFTMAX VECTORS...' }
+  ];
+
+  function switchTab(tabName) {
+    const sections = ['home', 'about', 'contact'];
+    sections.forEach(name => {
+      const sectionEl = document.getElementById('section-' + name);
+      const tabEl = document.getElementById('tab-' + name);
+      const tabElMobile = document.getElementById('tab-' + name + '-m');
+
+      if (name === tabName) {
+        sectionEl.classList.add('active');
+        if (tabEl) tabEl.classList.add('active');
+        if (tabElMobile) tabElMobile.classList.add('active');
+      } else {
+        sectionEl.classList.remove('active');
+        if (tabEl) tabEl.classList.remove('active');
+        if (tabElMobile) tabElMobile.classList.remove('active');
+      }
+    });
+
+    if (tabName !== 'home') killWebcam();
+  }
+
+  async function toggleCamera() {
+    if (isCameraActive) {
+      killWebcam();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      currentStream = stream;
+      isCameraActive = true;
+
+      const video = document.getElementById('webcam');
+      video.srcObject = stream;
+      video.classList.remove('hidden');
+
+      document.getElementById('placeholder').classList.add('hidden');
+      document.getElementById('preview').classList.add('hidden');
+
+      const btnText = document.getElementById('cameraBtnText');
+      const btnIcon = document.getElementById('cameraBtnIcon');
+      const cameraBtn = document.getElementById('cameraBtn');
+      btnText.textContent = 'CLOSE CAMERA';
+      btnIcon.className = 'fa-solid fa-xmark';
+      cameraBtn.classList.remove('btn-outline');
+      cameraBtn.classList.add('btn-danger');
+
+      document.getElementById('cameraActionRow').classList.remove('hidden');
+      document.getElementById('pred-text').textContent = 'LIVE FEED';
+      document.querySelector('#section-home p.text-xs.font-semibold.tracking-\\[0\\.25em\\]').textContent = 'CAMERA ACTIVE — READY TO SCAN';
+
+    } catch (err) {
+      alert('Unable to access camera. Please grant camera permissions.');
+    }
+  }
+
+  function killWebcam() {
+    if (currentStream) {
+      currentStream.getTracks().forEach(track => track.stop());
+      currentStream = null;
+    }
+    isCameraActive = false;
+
+    const video = document.getElementById('webcam');
+    video.srcObject = null;
+    video.classList.add('hidden');
+
+    const btnText = document.getElementById('cameraBtnText');
+    const btnIcon = document.getElementById('cameraBtnIcon');
+    const cameraBtn = document.getElementById('cameraBtn');
+    if (btnText) btnText.textContent = 'OPEN CAMERA';
+    if (btnIcon) btnIcon.className = 'fa-solid fa-camera';
+    if (cameraBtn) {
+      cameraBtn.classList.remove('btn-danger');
+      cameraBtn.classList.add('btn-outline');
+    }
+
+    const actionRow = document.getElementById('cameraActionRow');
+    if (actionRow) actionRow.classList.add('hidden');
+
+    const preview = document.getElementById('preview');
+    if (preview && preview.classList.contains('hidden')) {
+      document.getElementById('placeholder').classList.remove('hidden');
+    }
+  }
+
+  function captureAndScan() {
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('hiddenCanvas');
+
+    if (currentStream) {
+      currentStream.getTracks().forEach(track => track.stop());
+      currentStream = null;
+    }
+    isCameraActive = false;
+
+    canvas.width = video.videoWidth || 480;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    const base64Data = canvas.toDataURL('image/jpeg', 0.85);
+
+    const flashEl = document.getElementById('flashEl');
+    flashEl.style.transition = 'none';
+    flashEl.style.opacity = '0.85';
+    requestAnimationFrame(() => {
+      flashEl.style.transition = 'opacity 0.4s ease-out';
+      flashEl.style.opacity = '0';
+    });
+
+    const preview = document.getElementById('preview');
+    preview.src = base64Data;
+    preview.classList.remove('hidden');
+    video.classList.add('hidden');
+    video.srcObject = null;
+
+    const btnText = document.getElementById('cameraBtnText');
+    const btnIcon = document.getElementById('cameraBtnIcon');
+    const cameraBtn = document.getElementById('cameraBtn');
+    btnText.textContent = 'OPEN CAMERA';
+    btnIcon.className = 'fa-solid fa-camera';
+    cameraBtn.classList.remove('btn-danger');
+    cameraBtn.classList.add('btn-outline');
+    document.getElementById('cameraActionRow').classList.add('hidden');
+
+    runScanAnimation(base64Data);
+  }
+
+  function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    killWebcam();
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Data = e.target.result;
+      const preview = document.getElementById('preview');
+      preview.src = base64Data;
+      preview.classList.remove('hidden');
+      document.getElementById('placeholder').classList.add('hidden');
+      document.getElementById('webcam').classList.add('hidden');
+
+      runScanAnimation(base64Data);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  // ============================================================
+  // HONEST SCANNING ENGINE (No Fake Data!)
+  // ============================================================
+  function runScanAnimation(base64Data) {
+    if (scanTerminalInterval) clearInterval(scanTerminalInterval);
+    if (scanTimeoutHandle) clearTimeout(scanTimeoutHandle);
+
+    const predText = document.getElementById('pred-text');
+    const statusLine = document.querySelector('#section-home p.text-xs.font-semibold.tracking-\\[0\\.25em\\]');
+    predText.textContent = 'SCANNING...';
+    predText.classList.add('animate-pulse');
+    if (statusLine) statusLine.textContent = 'TRANSMITTING TO WAYNE NEURAL CORE...';
+
+    document.getElementById('confidence-bar').style.width = '0%';
+    document.getElementById('confidence-text').textContent = '0.00%';
+
+    EMOTIONS.forEach(name => {
+      const card = document.getElementById('emo-' + name);
+      if (card) card.classList.remove('winner');
+    });
+
+    const scanOverlay = document.getElementById('scanOverlay');
+    const scanlineEl = document.getElementById('scanlineEl');
+    scanOverlay.classList.remove('hidden');
+    scanlineEl.style.animation = 'none';
+    void scanlineEl.offsetWidth; 
+    scanlineEl.style.animation = 'scanline-sweep 1.2s linear';
+
+    const terminalOverlay = document.getElementById('terminalOverlay');
+    const terminalLog = document.getElementById('terminalLog');
+    terminalOverlay.classList.remove('hidden');
+    terminalLog.innerHTML = '';
+
+    let logIndex = 0;
+    function pushLog() {
+      if (logIndex < TELEMETRY_LOGS.length) {
+        const lineEl = document.createElement('div');
+        lineEl.className = 'terminal-line';
+        lineEl.innerHTML = '<i class="fa-solid fa-angle-right text-yellow-500/70 mr-1"></i>' + TELEMETRY_LOGS[logIndex].msg;
+        terminalLog.appendChild(lineEl);
+        terminalLog.scrollTop = terminalLog.scrollHeight;
+        logIndex++;
+      }
+    }
+    pushLog(); 
+    scanTerminalInterval = setInterval(() => {
+      pushLog();
+      if (logIndex >= TELEMETRY_LOGS.length) clearInterval(scanTerminalInterval);
+    }, 300);
+
+    // HONEST FETCH: Connect to Flask endpoint directly
+    let apiResultPromise = fetch('/predict_base64', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: base64Data })
+    })
+    .then(async res => {
+      if (!res.ok) {
+         let errText = await res.text();
+         throw new Error(`Server Error (${res.status}): ` + errText);
+      }
+      return res.json();
+    });
+
+    scanTimeoutHandle = setTimeout(() => {
+      apiResultPromise
+        .then(result => {
+           revealResult(result);
+        })
+        .catch(err => {
+           alert("FLASK CONNECTION FAILED!\n\nAsli wajah: " + err.message);
+           revealResult({ emotion: "Error", confidence: 0 });
+        });
+    }, 1200);
+  }
+
+  function revealResult(result) {
+    const emotion = result.emotion || 'Neutral';
+    const confidence = typeof result.confidence === 'number' ? result.confidence : 0;
+
+    document.getElementById('scanOverlay').classList.add('hidden');
+    document.getElementById('terminalOverlay').classList.add('hidden');
+
+    const predText = document.getElementById('pred-text');
+    predText.classList.remove('animate-pulse');
+    predText.textContent = emotion.toUpperCase();
+
+    const statusLine = document.querySelector('#section-home p.text-xs.font-semibold.tracking-\\[0\\.25em\\]');
+    if (statusLine) statusLine.textContent = emotion === 'Error' ? 'SYSTEM DISCONNECTED' : 'ANALYSIS COMPLETE';
+
+    const confidenceBar = document.getElementById('confidence-bar');
+    const confidenceText = document.getElementById('confidence-text');
+    confidenceBar.classList.add('progress-stripes-anim');
+    requestAnimationFrame(() => {
+      confidenceBar.style.width = Math.min(Math.max(confidence, 0), 100) + '%';
+    });
+    confidenceText.textContent = confidence.toFixed(2) + '%';
+
+    EMOTIONS.forEach(name => {
+      const card = document.getElementById('emo-' + name);
+      if (card) card.classList.remove('winner');
+    });
+
+    const winnerCard = document.getElementById('emo-' + emotion);
+    if (winnerCard) {
+      winnerCard.classList.add('winner');
+      winnerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => switchTab('home'));
+  window.addEventListener('beforeunload', () => killWebcam());
+</script>
+
+</body>
+</html>
